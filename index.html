@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arvauspeli 1–100</title>
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        color: #333;
+    }
+
+    .game-container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        padding: 30px;
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        animation: fadeIn 1s ease-in-out;
+    }
+
+    h1 {
+        font-size: 2em;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    p {
+        margin: 10px 0;
+        font-size: 1.1em;
+    }
+
+    input[type="number"] {
+        width: 100%;
+        padding: 12px;
+        font-size: 1.1em;
+        margin-top: 10px;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        outline: none;
+        transition: 0.3s;
+    }
+
+    input[type="number"]:focus {
+        border-color: #4facfe;
+        box-shadow: 0 0 8px rgba(79,172,254,0.5);
+    }
+
+    button {
+        margin-top: 15px;
+        background: linear-gradient(90deg, #4facfe, #00f2fe);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        font-size: 1.1em;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .result {
+        margin-top: 20px;
+        font-size: 1.2em;
+        font-weight: bold;
+        min-height: 30px;
+    }
+
+    .win {
+        color: green;
+    }
+
+    .lose {
+        color: red;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎲 Arvaa numero 1–100</h1>
+        <p>Sinulla on 10 yritystä löytää oikea numero!</p>
+        <input type="number" id="guess" min="1" max="100" placeholder="Anna arvauksesi...">
+        <button onclick="checkGuess()">Arvaa</button>
+        <div class="result" id="result"></div>
+        <p id="triesLeft">Yrityksiä jäljellä: 10</p>
+        <button onclick="restartGame()">Uusi peli</button>
+    </div>
+
+<script>
+    let randomNumber = Math.floor(Math.random() * 100) + 1;
+    let attempts = 10;
+
+    function checkGuess() {
+        let guess = parseInt(document.getElementById("guess").value);
+        let result = document.getElementById("result");
+        let triesLeft = document.getElementById("triesLeft");
+
+        if (isNaN(guess) || guess < 1 || guess > 100) {
+            result.innerHTML = "⚠️ Anna luku väliltä 1–100!";
+            result.className = "result lose";
+            return;
+        }
+
+        attempts--;
+
+        if (guess === randomNumber) {
+            result.innerHTML = "🎉 Oikein! Numero oli " + randomNumber + "!";
+            result.className = "result win";
+            triesLeft.innerHTML = "Voitit pelin!";
+            disableGame();
+        } else if (attempts === 0) {
+            result.innerHTML = "❌ Hävisit! Numero oli " + randomNumber;
+            result.className = "result lose";
+            triesLeft.innerHTML = "Ei yrityksiä jäljellä!";
+            disableGame();
+        } else if (guess < randomNumber) {
+            result.innerHTML = "📉 Liian pieni!";
+            result.className = "result lose";
+            triesLeft.innerHTML = "Yrityksiä jäljellä: " + attempts;
+        } else {
+            result.innerHTML = "📈 Liian suuri!";
+            result.className = "result lose";
+            triesLeft.innerHTML = "Yrityksiä jäljellä: " + attempts;
+        }
+    }
+
+    function disableGame() {
+        document.getElementById("guess").disabled = true;
+    }
+
+    function restartGame() {
+        randomNumber = Math.floor(Math.random() * 100) + 1;
+        attempts = 10;
+        document.getElementById("guess").disabled = false;
+        document.getElementById("guess").value = "";
+        document.getElementById("result").innerHTML = "";
+        document.getElementById("triesLeft").innerHTML = "Yrityksiä jäljellä: 10";
+    }
+</script>
+</body>
+</html>
