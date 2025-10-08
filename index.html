@@ -2,157 +2,181 @@
 <html lang="fi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Arvauspeli 1–100</title>
+<title>RUN 5.1 – Builder Mode (3D)</title>
 <style>
-    body {
-        font-family: 'Segoe UI', sans-serif;
-        background: linear-gradient(135deg, #4facfe, #00f2fe);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 100vh;
-        margin: 0;
-        color: #333;
-    }
-
-    .game-container {
-        background: white;
-        border-radius: 20px;
-        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-        padding: 30px;
-        max-width: 400px;
-        width: 90%;
-        text-align: center;
-        animation: fadeIn 1s ease-in-out;
-    }
-
-    h1 {
-        font-size: 2em;
-        color: #333;
-        margin-bottom: 10px;
-    }
-
-    p {
-        margin: 10px 0;
-        font-size: 1.1em;
-    }
-
-    input[type="number"] {
-        width: 100%;
-        padding: 12px;
-        font-size: 1.1em;
-        margin-top: 10px;
-        border: 2px solid #ddd;
-        border-radius: 10px;
-        outline: none;
-        transition: 0.3s;
-    }
-
-    input[type="number"]:focus {
-        border-color: #4facfe;
-        box-shadow: 0 0 8px rgba(79,172,254,0.5);
-    }
-
-    button {
-        margin-top: 15px;
-        background: linear-gradient(90deg, #4facfe, #00f2fe);
-        color: white;
-        border: none;
-        padding: 12px 20px;
-        font-size: 1.1em;
-        border-radius: 10px;
-        cursor: pointer;
-        transition: 0.3s;
-    }
-
-    button:hover {
-        transform: scale(1.05);
-        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    }
-
-    .result {
-        margin-top: 20px;
-        font-size: 1.2em;
-        font-weight: bold;
-        min-height: 30px;
-    }
-
-    .win {
-        color: green;
-    }
-
-    .lose {
-        color: red;
-    }
-
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(-20px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
+html,body{margin:0;height:100%;overflow:hidden;background:black;font-family:sans-serif;}
+#ui{
+  position:absolute;top:10px;left:10px;color:white;z-index:10;
+  background:rgba(0,0,0,0.4);padding:10px;border-radius:10px;min-width:120px;
+}
+#controls{
+  position:absolute;bottom:20px;left:20px;z-index:10;
+  background:rgba(0,0,0,0.5);color:white;padding:10px;border-radius:10px;font-size:0.9em;
+}
+#buttons{
+  position:absolute;bottom:20px;right:20px;z-index:10;display:flex;flex-direction:column;gap:10px;
+}
+button{
+  background:linear-gradient(45deg,#0ff,#08f);border:none;color:black;font-weight:bold;
+  font-size:1em;padding:10px 20px;border-radius:10px;cursor:pointer;box-shadow:0 0 10px #0ff;
+}
+button:hover{filter:brightness(1.2);}
 </style>
 </head>
 <body>
-    <div class="game-container">
-        <h1>🎲 Arvaa numero 1–100</h1>
-        <p>Sinulla on 10 yritystä löytää oikea numero!</p>
-        <input type="number" id="guess" min="1" max="100" placeholder="Anna arvauksesi...">
-        <button onclick="checkGuess()">Arvaa</button>
-        <div class="result" id="result"></div>
-        <p id="triesLeft">Yrityksiä jäljellä: 10</p>
-        <button onclick="restartGame()">Uusi peli</button>
-    </div>
+<div id="ui">Tila: <span id="mode">Rakennus</span><br>Pisteet: <span id="score">0</span></div>
+<div id="controls">🎮 WASD = liiku<br>🖱️ Hiiri = katso<br>🧱 Klikkaa = lisää este<br>❌ Shift+klikkaa = poista<br>💾 Tallentuu automaattisesti</div>
+<div id="buttons">
+  <button id="playBtn">▶ Pelaa</button>
+  <button id="clearBtn">🧹 Tyhjennä</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/examples/js/controls/PointerLockControls.js"></script>
 
 <script>
-    let randomNumber = Math.floor(Math.random() * 100) + 1;
-    let attempts = 10;
+let scene=new THREE.Scene();
+scene.background=new THREE.Color(0x202040);
+let camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,1000);
+let renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
 
-    function checkGuess() {
-        let guess = parseInt(document.getElementById("guess").value);
-        let result = document.getElementById("result");
-        let triesLeft = document.getElementById("triesLeft");
+let light=new THREE.DirectionalLight(0xffffff,1);
+light.position.set(10,20,10);
+scene.add(light);
+scene.add(new THREE.AmbientLight(0x404040));
 
-        if (isNaN(guess) || guess < 1 || guess > 100) {
-            result.innerHTML = "⚠️ Anna luku väliltä 1–100!";
-            result.className = "result lose";
-            return;
-        }
+let floorGeo=new THREE.PlaneGeometry(200,200);
+let floorMat=new THREE.MeshPhongMaterial({color:0x226622});
+let floor=new THREE.Mesh(floorGeo,floorMat);
+floor.rotation.x=-Math.PI/2;
+scene.add(floor);
 
-        attempts--;
+let obstacles=[];
+function addObstacle(x,z){
+  let geo=new THREE.BoxGeometry(2,2,2);
+  let mat=new THREE.MeshPhongMaterial({color:0x4444ff});
+  let box=new THREE.Mesh(geo,mat);
+  box.position.set(Math.round(x/2)*2,1,Math.round(z/2)*2);
+  scene.add(box);
+  obstacles.push(box);
+  saveLevel();
+}
+function removeObstacle(x,z){
+  let target=obstacles.find(o=>Math.abs(o.position.x-x)<1&&Math.abs(o.position.z-z)<1);
+  if(target){
+    scene.remove(target);
+    obstacles=obstacles.filter(o=>o!==target);
+    saveLevel();
+  }
+}
 
-        if (guess === randomNumber) {
-            result.innerHTML = "🎉 Oikein! Numero oli " + randomNumber + "!";
-            result.className = "result win";
-            triesLeft.innerHTML = "Voitit pelin!";
-            disableGame();
-        } else if (attempts === 0) {
-            result.innerHTML = "❌ Hävisit! Numero oli " + randomNumber;
-            result.className = "result lose";
-            triesLeft.innerHTML = "Ei yrityksiä jäljellä!";
-            disableGame();
-        } else if (guess < randomNumber) {
-            result.innerHTML = "📉 Liian pieni!";
-            result.className = "result lose";
-            triesLeft.innerHTML = "Yrityksiä jäljellä: " + attempts;
-        } else {
-            result.innerHTML = "📈 Liian suuri!";
-            result.className = "result lose";
-            triesLeft.innerHTML = "Yrityksiä jäljellä: " + attempts;
-        }
-    }
+let controls=new THREE.PointerLockControls(camera,document.body);
+document.body.addEventListener('click',()=>controls.lock());
+scene.add(controls.getObject());
+camera.position.set(0,2,10);
 
-    function disableGame() {
-        document.getElementById("guess").disabled = true;
-    }
+let velocity=new THREE.Vector3();
+let move={forward:false,back:false,left:false,right:false};
+document.addEventListener("keydown",e=>{
+  if(e.code==="KeyW")move.forward=true;
+  if(e.code==="KeyS")move.back=true;
+  if(e.code==="KeyA")move.left=true;
+  if(e.code==="KeyD")move.right=true;
+});
+document.addEventListener("keyup",e=>{
+  if(e.code==="KeyW")move.forward=false;
+  if(e.code==="KeyS")move.back=false;
+  if(e.code==="KeyA")move.left=false;
+  if(e.code==="KeyD")move.right=false;
+});
 
-    function restartGame() {
-        randomNumber = Math.floor(Math.random() * 100) + 1;
-        attempts = 10;
-        document.getElementById("guess").disabled = false;
-        document.getElementById("guess").value = "";
-        document.getElementById("result").innerHTML = "";
-        document.getElementById("triesLeft").innerHTML = "Yrityksiä jäljellä: 10";
-    }
+// klikkaus lisää tai poistaa esteitä
+let raycaster=new THREE.Raycaster();
+let mouse=new THREE.Vector2();
+document.addEventListener("click",e=>{
+  if(!controls.isLocked)return;
+  raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+  let intersects=raycaster.intersectObject(floor);
+  if(intersects.length>0){
+    let p=intersects[0].point;
+    if(e.shiftKey)removeObstacle(p.x,p.z);
+    else addObstacle(p.x,p.z);
+  }
+});
+
+function animate(){
+  requestAnimationFrame(animate);
+  let speed=0.2;
+  velocity.set(0,0,0);
+  if(move.forward)velocity.z-=speed;
+  if(move.back)velocity.z+=speed;
+  if(move.left)velocity.x-=speed;
+  if(move.right)velocity.x+=speed;
+  controls.moveRight(velocity.x);
+  controls.moveForward(velocity.z);
+  renderer.render(scene,camera);
+}
+animate();
+
+// tallennus
+function saveLevel(){
+  let data=obstacles.map(o=>({x:o.position.x,y:o.position.y,z:o.position.z}));
+  localStorage.setItem("run5builder",JSON.stringify(data));
+}
+function loadLevel(){
+  let data=localStorage.getItem("run5builder");
+  if(!data)return;
+  JSON.parse(data).forEach(d=>{
+    let geo=new THREE.BoxGeometry(2,2,2);
+    let mat=new THREE.MeshPhongMaterial({color:0x4444ff});
+    let box=new THREE.Mesh(geo,mat);
+    box.position.set(d.x,d.y,d.z);
+    scene.add(box);
+    obstacles.push(box);
+  });
+}
+loadLevel();
+
+// nappien toiminnot
+document.getElementById("clearBtn").onclick=()=>{
+  obstacles.forEach(o=>scene.remove(o));
+  obstacles=[];
+  saveLevel();
+};
+document.getElementById("playBtn").onclick=startGame;
+
+// --- Pelitila ---
+function startGame(){
+  document.getElementById("mode").textContent="Peli";
+  document.getElementById("controls").style.display="none";
+  document.getElementById("buttons").style.display="none";
+  playing=true;score=0;
+  player=new THREE.Mesh(new THREE.SphereGeometry(1,32,32),new THREE.MeshPhongMaterial({color:0xff4444}));
+  player.position.set(0,1,0);
+  scene.add(player);
+  camera.position.set(-5,3,0);
+  let speed=0.2;
+  function gameLoop(){
+    if(!playing)return;
+    requestAnimationFrame(gameLoop);
+    player.position.x+=speed;
+    camera.position.x=player.position.x-5;
+    camera.lookAt(player.position);
+    obstacles.forEach(o=>{
+      if(Math.abs(o.position.x-player.position.x)<1.5 && Math.abs(o.position.z-player.position.z)<1.5){
+        playing=false;
+        document.getElementById("ui").innerHTML="💥 GAME OVER<br>Pisteet: "+score;
+      }
+      if(o.position.x<player.position.x && !o.hit){
+        o.hit=true;score++;document.getElementById("score").textContent=score;
+      }
+    });
+    renderer.render(scene,camera);
+  }
+  gameLoop();
+}
 </script>
 </body>
 </html>
